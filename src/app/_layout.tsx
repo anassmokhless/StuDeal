@@ -21,7 +21,16 @@ const RootNavigator = () => {
       </Stack.Protected>
 
       <Stack.Protected guard={session !== null}>
-        <Stack.Screen name="index" options={{ title: "StuDeal" }} />
+        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen name="listings/[id]" options={{ title: "Zoekertje" }} />
+        <Stack.Screen
+          name="listings/new"
+          options={{ title: "Zoekertje plaatsen" }}
+        />
+        <Stack.Screen
+          name="appointment"
+          options={{ title: "Afspraak plannen", presentation: "modal" }}
+        />
       </Stack.Protected>
     </Stack>
   );
