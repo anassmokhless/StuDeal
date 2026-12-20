@@ -1,8 +1,46 @@
-import { Link, router } from "expo-router";
-import { StyleSheet, Text, View } from "react-native";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { router } from "expo-router";
+import { useContext, useEffect, useState } from "react";
+import {
+  ActivityIndicator,
+  FlatList,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from "react-native";
+import CategoryFilter from "../../components/CategoryFilter";
+import ListingCard from "../../components/ListingCard";
 import ScreenHeader from "../../components/ScreenHeader";
+import { ListingsContext } from "../../context/ListingsContext";
+const STORAGE_KEY = "category-filter";
 
 const Index = () => {
+  const { listings, loading, error, reload } = useContext(ListingsContext);
+  const [search, setSearch] = useState<string>("");
+  const [category, setCategory] = useState<string>("Alle");
+  const [filterLoaded, setFilterLoaded] = useState<boolean>(false);
+
+  useEffect(() => {
+    const loadFilter = async () => {
+      const stored = await AsyncStorage.getItem(STORAGE_KEY);
+      if (stored !== null) setCategory(stored);
+      setFilterLoaded(true);
+    };
+    loadFilter();
+  }, []);
+
+  useEffect(() => {
+    if (!filterLoaded) return;
+    AsyncStorage.setItem(STORAGE_KEY, category);
+  }, [category, filterLoaded]);
+
+  const filteredListings = listings.filter(
+    (listing) =>
+      listing.title.toLowerCase().includes(search.toLowerCase()) &&
+      (category === "Alle" || listing.category === category),
+  );
+
   return (
     <View style={styles.container}>
       <ScreenHeader
@@ -10,11 +48,39 @@ const Index = () => {
         buttonLabel="+ Nieuw"
         onButtonPress={() => router.push("/listings/new")}
       />
-      <View style={styles.content}>
-        <Link href={{ pathname: "/listings/[id]", params: { id: "1" } }}>
-          <Text>Tijdelijke link naar zoekertje 1</Text>
-        </Link>
-      </View>
+      <TextInput
+        style={styles.search}
+        placeholder="Zoek op titel"
+        value={search}
+        onChangeText={setSearch}
+      />
+      <CategoryFilter selected={category} onSelect={setCategory} />
+      {error !== "" && <Text style={styles.error}>{error}</Text>}
+      {loading && listings.length === 0 ? (
+        <ActivityIndicator style={styles.message} />
+      ) : (
+        <FlatList
+          data={filteredListings}
+          keyExtractor={(item) => item.id.toString()}
+          renderItem={({ item }) => (
+            <ListingCard
+              listing={item}
+              onPress={() =>
+                router.push({
+                  pathname: "/listings/[id]",
+                  params: { id: item.id },
+                })
+              }
+            />
+          )}
+          refreshing={loading}
+          onRefresh={reload}
+          ListEmptyComponent={
+            <Text style={styles.message}>Geen zoekertjes gevonden.</Text>
+          }
+          contentContainerStyle={styles.list}
+        />
+      )}
     </View>
   );
 };
@@ -22,8 +88,26 @@ const Index = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+    backgroundColor: "#f2f2f2",
   },
-  content: {
+  search: {
+    backgroundColor: "white",
+    margin: 16,
+    marginBottom: 0,
+    padding: 12,
+    borderRadius: 12,
+  },
+  list: {
+    paddingTop: 16,
+  },
+  message: {
+    textAlign: "center",
+    marginTop: 32,
+    color: "gray",
+  },
+  error: {
+    color: "red",
+    textAlign: "center",
     padding: 16,
   },
 });

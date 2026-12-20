@@ -1,0 +1,56 @@
+import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Listing } from "../types";
+
+interface ListingCardProps {
+  listing: Listing;
+  onPress: () => void;
+}
+
+const ListingCard = ({ listing, onPress }: ListingCardProps) => {
+  return (
+    <Pressable style={styles.card} onPress={onPress}>
+      <View style={styles.info}>
+        <Text style={styles.title}>{listing.title}</Text>
+        <Text style={styles.category}>{listing.category}</Text>
+        {listing.sold && <Text style={styles.sold}>Verkocht</Text>}
+      </View>
+      <Text style={styles.price}>
+        {listing.price === null ? "Gratis" : `€ ${listing.price}`}
+      </Text>
+    </Pressable>
+  );
+};
+
+const styles = StyleSheet.create({
+  card: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "white",
+    padding: 16,
+    marginHorizontal: 16,
+    marginBottom: 12,
+    borderRadius: 12,
+  },
+  info: {
+    flex: 1,
+  },
+  title: {
+    fontSize: 16,
+    fontWeight: "bold",
+  },
+  category: {
+    color: "gray",
+    marginTop: 4,
+  },
+  sold: {
+    color: "red",
+    fontWeight: "bold",
+    marginTop: 4,
+  },
+  price: {
+    fontSize: 16,
+    fontWeight: "bold",
+  },
+});
+
+export default ListingCard;
