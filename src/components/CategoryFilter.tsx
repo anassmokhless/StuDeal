@@ -1,4 +1,5 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
+import { colors } from "../theme";
 import { CATEGORIES } from "../types";
 
 interface CategoryFilterProps {
@@ -12,10 +13,12 @@ const CategoryFilter = ({ selected, onSelect }: CategoryFilterProps) => {
       {["Alle", ...CATEGORIES].map((category) => (
         <Pressable
           key={category}
-          style={[styles.button, category === selected && styles.selected]}
+          style={[styles.chip, category === selected && styles.selected]}
           onPress={() => onSelect(category)}
         >
-          <Text style={category === selected && styles.selectedText}>
+          <Text
+            style={[styles.text, category === selected && styles.selectedText]}
+          >
             {category}
           </Text>
         </Pressable>
@@ -28,21 +31,27 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: "row",
     flexWrap: "wrap",
-    gap: 8,
-    paddingHorizontal: 16,
+    gap: 6,
+    paddingHorizontal: 20,
     paddingTop: 12,
   },
-  button: {
-    backgroundColor: "white",
-    paddingVertical: 8,
-    paddingHorizontal: 14,
+  chip: {
+    height: 34,
+    paddingHorizontal: 12,
     borderRadius: 20,
+    justifyContent: "center",
+    backgroundColor: colors.neutral,
   },
   selected: {
-    backgroundColor: "black",
+    backgroundColor: colors.primary,
+  },
+  text: {
+    fontSize: 13,
+    fontWeight: "600",
+    color: colors.neutralText,
   },
   selectedText: {
-    color: "white",
+    color: colors.surface,
   },
 });
 

@@ -1,6 +1,7 @@
 import { useContext } from "react";
 import { Pressable, StyleSheet, Text } from "react-native";
 import { FavoritesContext } from "../context/FavoritesContext";
+import { colors } from "../theme";
 
 interface FavoriteButtonProps {
   listingId: number;
@@ -21,11 +22,11 @@ const FavoriteButton = ({ listingId }: FavoriteButtonProps) => {
 
 const styles = StyleSheet.create({
   heart: {
-    fontSize: 26,
-    color: "gray",
+    fontSize: 24,
+    color: colors.secondaryText,
   },
   active: {
-    color: "red",
+    color: colors.danger,
   },
 });
 

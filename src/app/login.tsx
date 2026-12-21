@@ -1,6 +1,7 @@
 import { useContext, useState } from "react";
 import { Button, StyleSheet, Text, TextInput, View } from "react-native";
 import { AuthContext } from "../context/AuthContext";
+import { colors } from "../theme";
 
 const Login = () => {
   const { signIn, signUp } = useContext(AuthContext);
@@ -40,8 +41,18 @@ const Login = () => {
         secureTextEntry
       />
       {error && <Text style={styles.error}>{error}</Text>}
-      <Button title="Inloggen" onPress={onSignIn} disabled={busy} />
-      <Button title="Registreren" onPress={onSignUp} disabled={busy} />
+      <Button
+        title="Inloggen"
+        color={colors.primary}
+        onPress={onSignIn}
+        disabled={busy}
+      />
+      <Button
+        title="Registreren"
+        color={colors.primary}
+        onPress={onSignUp}
+        disabled={busy}
+      />
     </View>
   );
 };
@@ -50,23 +61,30 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     justifyContent: "center",
-    padding: 24,
+    padding: 20,
     gap: 12,
+    backgroundColor: colors.background,
   },
   title: {
-    fontSize: 32,
-    fontWeight: "bold",
+    fontSize: 40,
+    fontWeight: "800",
     textAlign: "center",
-    marginBottom: 12,
+    color: colors.primary,
+    marginBottom: 32,
   },
   input: {
+    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: "#ccc",
-    borderRadius: 8,
-    padding: 12,
+    borderColor: colors.border,
+    borderRadius: 10,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    fontSize: 15,
+    color: colors.text,
   },
   error: {
-    color: "red",
+    color: colors.danger,
+    fontSize: 13,
   },
 });
 

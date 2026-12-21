@@ -14,6 +14,13 @@ export const getAppointments = async (): Promise<Appointment[]> => {
 export const createAppointment = async (
   appointment: NewAppointment,
 ): Promise<void> => {
+  const { error: deleteError } = await supabase
+    .from("appointments")
+    .delete()
+    .eq("listing_id", appointment.listing_id)
+    .lt("pickup_at", new Date().toISOString());
+  if (deleteError) throw new Error(deleteError.message);
+
   const { error } = await supabase.from("appointments").insert(appointment);
   if (error) {
     if (error.code === "23505") {

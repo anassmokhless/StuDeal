@@ -5,6 +5,7 @@ import AppointmentItem from "../../components/AppointmentItem";
 import ScreenHeader from "../../components/ScreenHeader";
 import { AuthContext } from "../../context/AuthContext";
 import { cancelAppointment, getAppointments } from "../../lib/appointments";
+import { colors } from "../../theme";
 import { Appointment } from "../../types";
 import { scheduleReminders } from "../../utils/notifications";
 
@@ -90,7 +91,7 @@ const Appointments = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#f2f2f2",
+    backgroundColor: colors.background,
   },
   list: {
     paddingTop: 16,
@@ -98,10 +99,12 @@ const styles = StyleSheet.create({
   message: {
     textAlign: "center",
     marginTop: 32,
-    color: "gray",
+    fontSize: 14,
+    color: colors.secondaryText,
   },
   error: {
-    color: "red",
+    color: colors.danger,
+    fontSize: 13,
     textAlign: "center",
     padding: 16,
   },

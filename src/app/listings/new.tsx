@@ -16,6 +16,7 @@ import {
 import { AuthContext } from "../../context/AuthContext";
 import { ListingsContext } from "../../context/ListingsContext";
 import { createListing, uploadPhoto } from "../../lib/listings";
+import { colors } from "../../theme";
 import { CATEGORIES } from "../../types";
 import { getPosition } from "../../utils/location";
 import { loadProfile, saveProfile } from "../../utils/profile";
@@ -114,11 +115,14 @@ const NewListingScreen = () => {
         contentContainerStyle={styles.container}
         keyboardShouldPersistTaps="handled"
       >
-        {photoUri !== null && (
+        {photoUri !== null ? (
           <Image source={{ uri: photoUri }} style={styles.photo} />
+        ) : (
+          <View style={styles.photo} />
         )}
         <Button
           title={photoUri === null ? "Foto nemen" : "Andere foto nemen"}
+          color={colors.primary}
           onPress={takePhoto}
         />
 
@@ -141,7 +145,12 @@ const NewListingScreen = () => {
               style={[styles.chip, item === category && styles.chipSelected]}
               onPress={() => setCategory(item)}
             >
-              <Text style={item === category && styles.chipSelectedText}>
+              <Text
+                style={[
+                  styles.chipText,
+                  item === category && styles.chipSelectedText,
+                ]}
+              >
                 {item}
               </Text>
             </Pressable>
@@ -169,6 +178,7 @@ const NewListingScreen = () => {
         {error !== "" && <Text style={styles.error}>{error}</Text>}
         <Button
           title={busy ? "Bezig..." : "Plaatsen"}
+          color={colors.primary}
           onPress={onSave}
           disabled={busy}
         />
@@ -182,46 +192,63 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   container: {
-    padding: 16,
-    gap: 8,
+    padding: 20,
+    gap: 6,
   },
   photo: {
     width: "100%",
-    height: 200,
+    height: 160,
     borderRadius: 12,
+    backgroundColor: colors.border,
+    marginBottom: 6,
   },
   label: {
-    color: "gray",
-    marginTop: 8,
+    fontSize: 14,
+    fontWeight: "600",
+    color: colors.text,
+    marginTop: 10,
   },
   input: {
-    backgroundColor: "white",
-    padding: 12,
-    borderRadius: 12,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: 10,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    fontSize: 15,
+    color: colors.text,
   },
   multiline: {
-    minHeight: 80,
+    minHeight: 100,
     textAlignVertical: "top",
   },
   row: {
     flexDirection: "row",
     flexWrap: "wrap",
-    gap: 8,
+    gap: 6,
   },
   chip: {
-    backgroundColor: "white",
-    paddingVertical: 8,
-    paddingHorizontal: 14,
+    height: 34,
+    paddingHorizontal: 12,
     borderRadius: 20,
+    justifyContent: "center",
+    backgroundColor: colors.neutral,
   },
   chipSelected: {
-    backgroundColor: "black",
+    backgroundColor: colors.primary,
+  },
+  chipText: {
+    fontSize: 13,
+    fontWeight: "600",
+    color: colors.neutralText,
   },
   chipSelectedText: {
-    color: "white",
+    color: colors.surface,
   },
   error: {
-    color: "red",
+    color: colors.danger,
+    fontSize: 13,
+    marginVertical: 6,
   },
 });
 

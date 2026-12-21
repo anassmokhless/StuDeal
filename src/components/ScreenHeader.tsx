@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { colors } from "../theme";
 
 interface ScreenHeaderProps {
   title: string;
@@ -28,24 +29,24 @@ const ScreenHeader = ({
 
 const styles = StyleSheet.create({
   safeArea: {
-    backgroundColor: "#fff",
-    borderBottomWidth: 1,
-    borderBottomColor: "#ddd",
+    backgroundColor: colors.background,
   },
   row: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    paddingHorizontal: 16,
+    paddingHorizontal: 20,
     paddingVertical: 12,
   },
   title: {
-    fontSize: 22,
-    fontWeight: "bold",
+    fontSize: 28,
+    fontWeight: "700",
+    color: colors.text,
   },
   button: {
-    fontSize: 16,
-    color: "#2563eb",
+    fontSize: 14,
+    fontWeight: "600",
+    color: colors.primary,
   },
 });
 

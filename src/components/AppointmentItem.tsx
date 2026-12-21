@@ -1,4 +1,5 @@
 import { Button, Pressable, StyleSheet, Text } from "react-native";
+import { colors } from "../theme";
 import { Appointment } from "../types";
 
 interface AppointmentItemProps {
@@ -20,7 +21,7 @@ const AppointmentItem = ({
         {isBuyer ? "Ik haal op" : "Komt ophalen"}
       </Text>
       <Text style={styles.title}>{appointment.listing.title}</Text>
-      <Text>
+      <Text style={styles.moment}>
         {new Date(appointment.pickup_at).toLocaleString("nl-BE", {
           dateStyle: "full",
           timeStyle: "short",
@@ -33,7 +34,7 @@ const AppointmentItem = ({
       </Text>
       <Button
         title={isBuyer ? "Annuleren" : "Weigeren"}
-        color="red"
+        color={colors.danger}
         onPress={onCancel}
       />
     </Pressable>
@@ -42,21 +43,38 @@ const AppointmentItem = ({
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: "white",
-    padding: 16,
-    marginHorizontal: 16,
-    marginBottom: 12,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
     borderRadius: 12,
-    gap: 4,
+    padding: 16,
+    marginHorizontal: 20,
+    marginBottom: 12,
+    gap: 6,
   },
   label: {
-    color: "gray",
+    alignSelf: "flex-start",
+    backgroundColor: colors.primarySoft,
+    color: colors.primary,
+    fontSize: 13,
+    fontWeight: "600",
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 6,
+    overflow: "hidden",
   },
   title: {
     fontSize: 16,
-    fontWeight: "bold",
+    fontWeight: "600",
+    color: colors.text,
+  },
+  moment: {
+    fontSize: 15,
+    color: colors.text,
   },
   contact: {
+    fontSize: 15,
+    color: colors.secondaryText,
     marginBottom: 8,
   },
 });

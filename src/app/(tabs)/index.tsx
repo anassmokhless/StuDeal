@@ -13,6 +13,7 @@ import CategoryFilter from "../../components/CategoryFilter";
 import ListingCard from "../../components/ListingCard";
 import ScreenHeader from "../../components/ScreenHeader";
 import { ListingsContext } from "../../context/ListingsContext";
+import { colors } from "../../theme";
 import { Listing, Position } from "../../types";
 import { getDistanceKm, getPosition } from "../../utils/location";
 
@@ -92,7 +93,7 @@ const Index = () => {
       <CategoryFilter selected={category} onSelect={setCategory} />
       {error !== "" && <Text style={styles.error}>{error}</Text>}
       {loading && listings.length === 0 ? (
-        <ActivityIndicator style={styles.message} />
+        <ActivityIndicator style={styles.message} color={colors.primary} />
       ) : (
         <FlatList
           data={sortedListings}
@@ -124,14 +125,18 @@ const Index = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#f2f2f2",
+    backgroundColor: colors.background,
   },
   search: {
-    backgroundColor: "white",
-    margin: 16,
-    marginBottom: 0,
-    padding: 12,
-    borderRadius: 12,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: 10,
+    marginHorizontal: 20,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    fontSize: 15,
+    color: colors.text,
   },
   list: {
     paddingTop: 16,
@@ -139,10 +144,12 @@ const styles = StyleSheet.create({
   message: {
     textAlign: "center",
     marginTop: 32,
-    color: "gray",
+    fontSize: 14,
+    color: colors.secondaryText,
   },
   error: {
-    color: "red",
+    color: colors.danger,
+    fontSize: 13,
     textAlign: "center",
     padding: 16,
   },

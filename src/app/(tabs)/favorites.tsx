@@ -5,6 +5,7 @@ import ListingCard from "../../components/ListingCard";
 import ScreenHeader from "../../components/ScreenHeader";
 import { FavoritesContext } from "../../context/FavoritesContext";
 import { ListingsContext } from "../../context/ListingsContext";
+import { colors } from "../../theme";
 
 const Favorites = () => {
   const { listings } = useContext(ListingsContext);
@@ -43,7 +44,7 @@ const Favorites = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#f2f2f2",
+    backgroundColor: colors.background,
   },
   list: {
     paddingTop: 16,
@@ -51,7 +52,8 @@ const styles = StyleSheet.create({
   message: {
     textAlign: "center",
     marginTop: 32,
-    color: "gray",
+    fontSize: 14,
+    color: colors.secondaryText,
   },
 });
 

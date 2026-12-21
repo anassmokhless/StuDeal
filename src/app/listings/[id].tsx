@@ -13,6 +13,7 @@ import FavoriteButton from "../../components/FavoriteButton";
 import { AuthContext } from "../../context/AuthContext";
 import { ListingsContext } from "../../context/ListingsContext";
 import { deleteListing, markAsSold } from "../../lib/listings";
+import { colors } from "../../theme";
 
 const ListingDetail = () => {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -24,7 +25,7 @@ const ListingDetail = () => {
   if (listing === undefined) {
     return (
       <View style={styles.container}>
-        <Text>Zoekertje niet gevonden.</Text>
+        <Text style={styles.body}>Zoekertje niet gevonden.</Text>
       </View>
     );
   }
@@ -59,68 +60,113 @@ const ListingDetail = () => {
 
   return (
     <ScrollView contentContainerStyle={styles.container}>
-      {listing.photo_url !== null && (
+      {listing.photo_url !== null ? (
         <Image source={{ uri: listing.photo_url }} style={styles.photo} />
+      ) : (
+        <View style={styles.photo} />
       )}
-      <Text style={styles.title}>{listing.title}</Text>
-      <FavoriteButton listingId={listing.id} />
-      <Text style={styles.price}>
-        {listing.price === null ? "Gratis" : `€ ${listing.price}`}
-      </Text>
-      {listing.sold && <Text style={styles.sold}>Verkocht</Text>}
-      <Text style={styles.label}>Categorie</Text>
-      <Text>{listing.category}</Text>
-      <Text style={styles.label}>Beschrijving</Text>
-      <Text>{listing.description}</Text>
-      <Text style={styles.label}>Verkoper</Text>
-      <Text>{listing.seller_name}</Text>
-      <Text>{listing.seller_contact}</Text>
+      <View style={styles.row}>
+        <Text style={styles.title}>{listing.title}</Text>
+        <FavoriteButton listingId={listing.id} />
+      </View>
+      <View style={styles.row}>
+        <Text style={styles.price}>
+          {listing.price === null ? "Gratis" : `€ ${listing.price}`}
+        </Text>
+        {listing.sold && <Text style={styles.sold}>Verkocht</Text>}
+      </View>
 
-      {!isOwner && !listing.sold && (
-        <Button
-          title="Ophaalafspraak plannen"
-          onPress={() =>
-            router.push({
-              pathname: "/appointment",
-              params: { listingId: listing.id },
-            })
-          }
-        />
-      )}
-      {isOwner && !listing.sold && (
-        <Button title="Markeer als verkocht" onPress={onMarkAsSold} />
-      )}
-      {isOwner && (
-        <Button title="Verwijderen" color="red" onPress={confirmDelete} />
-      )}
+      <Text style={styles.label}>Categorie</Text>
+      <Text style={styles.body}>{listing.category}</Text>
+      <Text style={styles.label}>Beschrijving</Text>
+      <Text style={styles.body}>{listing.description}</Text>
+      <Text style={styles.label}>Verkoper</Text>
+      <Text style={styles.body}>{listing.seller_name}</Text>
+      <Text style={styles.contact}>{listing.seller_contact}</Text>
+
+      <View style={styles.buttons}>
+        {!isOwner && !listing.sold && (
+          <Button
+            title="Ophaalafspraak plannen"
+            color={colors.primary}
+            onPress={() =>
+              router.push({
+                pathname: "/appointment",
+                params: { listingId: listing.id },
+              })
+            }
+          />
+        )}
+        {isOwner && !listing.sold && (
+          <Button
+            title="Markeer als verkocht"
+            color={colors.primary}
+            onPress={onMarkAsSold}
+          />
+        )}
+        {isOwner && (
+          <Button
+            title="Verwijderen"
+            color={colors.danger}
+            onPress={confirmDelete}
+          />
+        )}
+      </View>
     </ScrollView>
   );
 };
 
 const styles = StyleSheet.create({
   container: {
-    padding: 16,
-    gap: 8,
+    padding: 20,
   },
   photo: {
     width: "100%",
-    height: 200,
+    height: 240,
     borderRadius: 12,
+    backgroundColor: colors.border,
+    marginBottom: 16,
+  },
+  row: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    marginBottom: 4,
   },
   title: {
+    flex: 1,
     fontSize: 24,
-    fontWeight: "bold",
+    fontWeight: "700",
+    color: colors.text,
   },
   price: {
-    fontSize: 20,
+    fontSize: 22,
+    fontWeight: "700",
+    color: colors.text,
   },
   sold: {
-    color: "red",
-    fontWeight: "bold",
+    fontSize: 13,
+    fontWeight: "600",
+    color: colors.danger,
   },
   label: {
-    color: "gray",
-    marginTop: 12,
+    fontSize: 14,
+    fontWeight: "600",
+    color: colors.text,
+    marginTop: 20,
+  },
+  body: {
+    fontSize: 15,
+    lineHeight: 22,
+    color: colors.text,
+  },
+  contact: {
+    fontSize: 15,
+    color: colors.secondaryText,
+  },
+  buttons: {
+    marginTop: 32,
+    gap: 12,
   },
 });
 
