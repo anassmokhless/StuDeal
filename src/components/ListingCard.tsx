@@ -1,4 +1,4 @@
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Image, Pressable, StyleSheet, Text, View } from "react-native";
 import { Listing } from "../types";
 import FavoriteButton from "./FavoriteButton";
 
@@ -10,6 +10,9 @@ interface ListingCardProps {
 const ListingCard = ({ listing, onPress }: ListingCardProps) => {
   return (
     <Pressable style={styles.card} onPress={onPress}>
+      {listing.photo_url !== null && (
+        <Image source={{ uri: listing.photo_url }} style={styles.photo} />
+      )}
       <View style={styles.info}>
         <Text style={styles.title}>{listing.title}</Text>
         <Text style={styles.category}>{listing.category}</Text>
@@ -32,6 +35,12 @@ const styles = StyleSheet.create({
     marginHorizontal: 16,
     marginBottom: 12,
     borderRadius: 12,
+  },
+  photo: {
+    width: 56,
+    height: 56,
+    borderRadius: 8,
+    marginRight: 12,
   },
   info: {
     flex: 1,

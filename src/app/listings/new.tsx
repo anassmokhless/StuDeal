@@ -1,8 +1,10 @@
+import * as ImagePicker from "expo-image-picker";
 import { router } from "expo-router";
 import { useHeaderHeight } from "expo-router/react-navigation";
 import { useContext, useEffect, useState } from "react";
 import {
   Button,
+  Image,
   KeyboardAvoidingView,
   Pressable,
   ScrollView,
@@ -13,7 +15,7 @@ import {
 } from "react-native";
 import { AuthContext } from "../../context/AuthContext";
 import { ListingsContext } from "../../context/ListingsContext";
-import { createListing } from "../../lib/listings";
+import { createListing, uploadPhoto } from "../../lib/listings";
 import { CATEGORIES } from "../../types";
 import { loadProfile, saveProfile } from "../../utils/profile";
 
@@ -26,6 +28,7 @@ const NewListingScreen = () => {
   const [price, setPrice] = useState<string>("");
   const [name, setName] = useState<string>("");
   const [contact, setContact] = useState<string>("");
+  const [photoUri, setPhotoUri] = useState<string | null>(null);
   const [error, setError] = useState<string>("");
   const [busy, setBusy] = useState<boolean>(false);
 
@@ -43,6 +46,22 @@ const NewListingScreen = () => {
     };
     loadSavedProfile();
   }, [userId]);
+
+  const takePhoto = async () => {
+    const permission = await ImagePicker.requestCameraPermissionsAsync();
+    if (!permission.granted) {
+      setError("Geen toegang tot de camera. Je kan plaatsen zonder foto.");
+      return;
+    }
+
+    const result = await ImagePicker.launchCameraAsync({
+      mediaTypes: ["images"],
+      quality: 0.5,
+    });
+    if (!result.canceled) {
+      setPhotoUri(result.assets[0].uri);
+    }
+  };
 
   const onSave = async () => {
     if (userId === undefined) return;
@@ -62,12 +81,13 @@ const NewListingScreen = () => {
     setBusy(true);
     try {
       await saveProfile(userId, { name: name.trim(), contact: contact.trim() });
+      const photoUrl = photoUri === null ? null : await uploadPhoto(photoUri);
       await createListing({
         title: title.trim(),
         description: description.trim(),
         category: category,
         price: price.trim() === "" ? null : priceNumber,
-        photo_url: null,
+        photo_url: photoUrl,
         seller_name: name.trim(),
         seller_contact: contact.trim(),
         latitude: null,
@@ -92,6 +112,14 @@ const NewListingScreen = () => {
         contentContainerStyle={styles.container}
         keyboardShouldPersistTaps="handled"
       >
+        {photoUri !== null && (
+          <Image source={{ uri: photoUri }} style={styles.photo} />
+        )}
+        <Button
+          title={photoUri === null ? "Foto nemen" : "Andere foto nemen"}
+          onPress={takePhoto}
+        />
+
         <Text style={styles.label}>Titel</Text>
         <TextInput style={styles.input} value={title} onChangeText={setTitle} />
 
@@ -154,6 +182,11 @@ const styles = StyleSheet.create({
   container: {
     padding: 16,
     gap: 8,
+  },
+  photo: {
+    width: "100%",
+    height: 200,
+    borderRadius: 12,
   },
   label: {
     color: "gray",

@@ -3,6 +3,7 @@ import { useContext } from "react";
 import {
   Alert,
   Button,
+  Image,
   ScrollView,
   StyleSheet,
   Text,
@@ -58,6 +59,9 @@ const ListingDetail = () => {
 
   return (
     <ScrollView contentContainerStyle={styles.container}>
+      {listing.photo_url !== null && (
+        <Image source={{ uri: listing.photo_url }} style={styles.photo} />
+      )}
       <Text style={styles.title}>{listing.title}</Text>
       <FavoriteButton listingId={listing.id} />
       <Text style={styles.price}>
@@ -97,6 +101,11 @@ const styles = StyleSheet.create({
   container: {
     padding: 16,
     gap: 8,
+  },
+  photo: {
+    width: "100%",
+    height: 200,
+    borderRadius: 12,
   },
   title: {
     fontSize: 24,
