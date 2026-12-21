@@ -13,6 +13,9 @@ import CategoryFilter from "../../components/CategoryFilter";
 import ListingCard from "../../components/ListingCard";
 import ScreenHeader from "../../components/ScreenHeader";
 import { ListingsContext } from "../../context/ListingsContext";
+import { Listing, Position } from "../../types";
+import { getDistanceKm, getPosition } from "../../utils/location";
+
 const STORAGE_KEY = "category-filter";
 
 const Index = () => {
@@ -20,6 +23,7 @@ const Index = () => {
   const [search, setSearch] = useState<string>("");
   const [category, setCategory] = useState<string>("Alle");
   const [filterLoaded, setFilterLoaded] = useState<boolean>(false);
+  const [position, setPosition] = useState<Position | null>(null);
 
   useEffect(() => {
     const loadFilter = async () => {
@@ -35,11 +39,39 @@ const Index = () => {
     AsyncStorage.setItem(STORAGE_KEY, category);
   }, [category, filterLoaded]);
 
+  useEffect(() => {
+    const loadPosition = async () => {
+      setPosition(await getPosition());
+    };
+    loadPosition();
+  }, []);
+
   const filteredListings = listings.filter(
     (listing) =>
       listing.title.toLowerCase().includes(search.toLowerCase()) &&
       (category === "Alle" || listing.category === category),
   );
+
+  const getDistance = (listing: Listing): number | undefined => {
+    if (
+      position === null ||
+      listing.latitude === null ||
+      listing.longitude === null
+    ) {
+      return undefined;
+    }
+    return getDistanceKm(position, {
+      latitude: listing.latitude,
+      longitude: listing.longitude,
+    });
+  };
+
+  const sortedListings =
+    position === null
+      ? filteredListings
+      : [...filteredListings].sort(
+          (a, b) => (getDistance(a) ?? 99999) - (getDistance(b) ?? 99999),
+        );
 
   return (
     <View style={styles.container}>
@@ -60,11 +92,12 @@ const Index = () => {
         <ActivityIndicator style={styles.message} />
       ) : (
         <FlatList
-          data={filteredListings}
+          data={sortedListings}
           keyExtractor={(item) => item.id.toString()}
           renderItem={({ item }) => (
             <ListingCard
               listing={item}
+              distance={getDistance(item)}
               onPress={() =>
                 router.push({
                   pathname: "/listings/[id]",

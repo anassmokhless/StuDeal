@@ -17,6 +17,7 @@ import { AuthContext } from "../../context/AuthContext";
 import { ListingsContext } from "../../context/ListingsContext";
 import { createListing, uploadPhoto } from "../../lib/listings";
 import { CATEGORIES } from "../../types";
+import { getPosition } from "../../utils/location";
 import { loadProfile, saveProfile } from "../../utils/profile";
 
 const NewListingScreen = () => {
@@ -82,6 +83,7 @@ const NewListingScreen = () => {
     try {
       await saveProfile(userId, { name: name.trim(), contact: contact.trim() });
       const photoUrl = photoUri === null ? null : await uploadPhoto(photoUri);
+      const position = await getPosition();
       await createListing({
         title: title.trim(),
         description: description.trim(),
@@ -90,8 +92,8 @@ const NewListingScreen = () => {
         photo_url: photoUrl,
         seller_name: name.trim(),
         seller_contact: contact.trim(),
-        latitude: null,
-        longitude: null,
+        latitude: position === null ? null : position.latitude,
+        longitude: position === null ? null : position.longitude,
       });
       await reload();
       router.back();

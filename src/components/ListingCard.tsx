@@ -5,9 +5,10 @@ import FavoriteButton from "./FavoriteButton";
 interface ListingCardProps {
   listing: Listing;
   onPress: () => void;
+  distance?: number;
 }
 
-const ListingCard = ({ listing, onPress }: ListingCardProps) => {
+const ListingCard = ({ listing, onPress, distance }: ListingCardProps) => {
   return (
     <Pressable style={styles.card} onPress={onPress}>
       {listing.photo_url !== null && (
@@ -16,6 +17,9 @@ const ListingCard = ({ listing, onPress }: ListingCardProps) => {
       <View style={styles.info}>
         <Text style={styles.title}>{listing.title}</Text>
         <Text style={styles.category}>{listing.category}</Text>
+        {distance !== undefined && (
+          <Text style={styles.category}>{distance.toFixed(1)} km</Text>
+        )}
         {listing.sold && <Text style={styles.sold}>Verkocht</Text>}
       </View>
       <Text style={styles.price}>

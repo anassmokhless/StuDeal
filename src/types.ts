@@ -45,3 +45,9 @@ export interface Profile {
 
 //keuzeopties categorie
 export const CATEGORIES: string[] = ["Boeken", "Kot", "Fiets", "Andere"];
+
+// type voor locatie
+export interface Position {
+  latitude: number;
+  longitude: number;
+}
