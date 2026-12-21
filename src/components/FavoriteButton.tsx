@@ -13,9 +13,7 @@ const FavoriteButton = ({ listingId }: FavoriteButtonProps) => {
 
   return (
     <Pressable onPress={() => toggleFavorite(listingId)} hitSlop={12}>
-      <Text style={[styles.heart, isFavorite && styles.active]}>
-        {isFavorite ? "♥" : "♡"}
-      </Text>
+      <Text style={[styles.heart, isFavorite && styles.active]}>♡</Text>
     </Pressable>
   );
 };
@@ -23,7 +21,7 @@ const FavoriteButton = ({ listingId }: FavoriteButtonProps) => {
 const styles = StyleSheet.create({
   heart: {
     fontSize: 24,
-    color: colors.secondaryText,
+    color: colors.neutralText,
   },
   active: {
     color: colors.danger,

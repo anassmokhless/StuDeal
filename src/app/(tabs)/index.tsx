@@ -64,7 +64,8 @@ const Index = () => {
   const filteredListings = listings.filter(
     (listing) =>
       listing.title.toLowerCase().includes(search.toLowerCase()) &&
-      (category === "Alle" || listing.category === category),
+      (category === "Alle" || listing.category === category) &&
+      matchesView(listing),
   );
 
   const getDistance = (listing: Listing): number | undefined => {
