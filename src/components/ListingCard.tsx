@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { Listing } from "../types";
+import FavoriteButton from "./FavoriteButton";
 
 interface ListingCardProps {
   listing: Listing;
@@ -17,6 +18,7 @@ const ListingCard = ({ listing, onPress }: ListingCardProps) => {
       <Text style={styles.price}>
         {listing.price === null ? "Gratis" : `€ ${listing.price}`}
       </Text>
+      <FavoriteButton listingId={listing.id} />
     </Pressable>
   );
 };
@@ -50,6 +52,7 @@ const styles = StyleSheet.create({
   price: {
     fontSize: 16,
     fontWeight: "bold",
+    marginRight: 12,
   },
 });
 

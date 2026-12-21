@@ -2,6 +2,7 @@ import { Stack } from "expo-router";
 import { useContext } from "react";
 import { ActivityIndicator, View } from "react-native";
 import AuthProvider, { AuthContext } from "../context/AuthContext";
+import FavoritesProvider from "../context/FavoritesContext";
 import ListingsProvider from "../context/ListingsContext";
 
 const RootNavigator = () => {
@@ -41,7 +42,9 @@ const RootLayout = () => {
   return (
     <AuthProvider>
       <ListingsProvider>
-        <RootNavigator />
+        <FavoritesProvider>
+          <RootNavigator />
+        </FavoritesProvider>
       </ListingsProvider>
     </AuthProvider>
   );

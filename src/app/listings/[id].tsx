@@ -8,6 +8,7 @@ import {
   Text,
   View,
 } from "react-native";
+import FavoriteButton from "../../components/FavoriteButton";
 import { AuthContext } from "../../context/AuthContext";
 import { ListingsContext } from "../../context/ListingsContext";
 import { deleteListing, markAsSold } from "../../lib/listings";
@@ -58,6 +59,7 @@ const ListingDetail = () => {
   return (
     <ScrollView contentContainerStyle={styles.container}>
       <Text style={styles.title}>{listing.title}</Text>
+      <FavoriteButton listingId={listing.id} />
       <Text style={styles.price}>
         {listing.price === null ? "Gratis" : `€ ${listing.price}`}
       </Text>
