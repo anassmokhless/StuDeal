@@ -1,4 +1,5 @@
 import type { Session } from "@supabase/supabase-js";
+import * as Notifications from "expo-notifications";
 import { createContext, useEffect, useState, type ReactNode } from "react";
 import { supabase } from "../lib/supabase";
 
@@ -54,6 +55,7 @@ const AuthProvider = ({ children }: { children: ReactNode }) => {
   };
 
   const signOut = async () => {
+    await Notifications.cancelAllScheduledNotificationsAsync();
     await supabase.auth.signOut();
   };
 

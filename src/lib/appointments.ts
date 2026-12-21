@@ -5,6 +5,7 @@ export const getAppointments = async (): Promise<Appointment[]> => {
   const { data, error } = await supabase
     .from("appointments")
     .select("*, listing:listings(*)")
+    .gte("pickup_at", new Date().toISOString())
     .order("pickup_at");
   if (error) throw new Error(error.message);
   return data;

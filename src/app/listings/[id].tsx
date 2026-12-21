@@ -42,7 +42,7 @@ const ListingDetail = () => {
 
   const onDelete = async () => {
     try {
-      await deleteListing(listing.id);
+      await deleteListing(listing);
       await reload();
       router.back();
     } catch (e) {

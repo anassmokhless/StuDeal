@@ -1,6 +1,6 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { router } from "expo-router";
-import { useContext, useEffect, useState } from "react";
+import { router, useFocusEffect } from "expo-router";
+import { useCallback, useContext, useEffect, useState } from "react";
 import {
   ActivityIndicator,
   FlatList,
@@ -39,12 +39,15 @@ const Index = () => {
     AsyncStorage.setItem(STORAGE_KEY, category);
   }, [category, filterLoaded]);
 
-  useEffect(() => {
-    const loadPosition = async () => {
-      setPosition(await getPosition());
-    };
-    loadPosition();
-  }, []);
+  useFocusEffect(
+    useCallback(() => {
+      const loadPosition = async () => {
+        const current = await getPosition();
+        if (current !== null) setPosition(current);
+      };
+      loadPosition();
+    }, []),
+  );
 
   const filteredListings = listings.filter(
     (listing) =>
