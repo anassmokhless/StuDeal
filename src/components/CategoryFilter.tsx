@@ -1,25 +1,29 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { colors } from "../theme";
-import { CATEGORIES } from "../types";
 
 interface CategoryFilterProps {
+  options: string[];
   selected: string;
-  onSelect: (category: string) => void;
+  onSelect: (option: string) => void;
 }
 
-const CategoryFilter = ({ selected, onSelect }: CategoryFilterProps) => {
+const CategoryFilter = ({
+  options,
+  selected,
+  onSelect,
+}: CategoryFilterProps) => {
   return (
     <View style={styles.row}>
-      {["Alle", ...CATEGORIES].map((category) => (
+      {options.map((option) => (
         <Pressable
-          key={category}
-          style={[styles.chip, category === selected && styles.selected]}
-          onPress={() => onSelect(category)}
+          key={option}
+          style={[styles.chip, option === selected && styles.selected]}
+          onPress={() => onSelect(option)}
         >
           <Text
-            style={[styles.text, category === selected && styles.selectedText]}
+            style={[styles.text, option === selected && styles.selectedText]}
           >
-            {category}
+            {option}
           </Text>
         </Pressable>
       ))}

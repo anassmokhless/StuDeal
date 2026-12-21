@@ -12,12 +12,14 @@ import {
 import CategoryFilter from "../../components/CategoryFilter";
 import ListingCard from "../../components/ListingCard";
 import ScreenHeader from "../../components/ScreenHeader";
+import { AuthContext } from "../../context/AuthContext";
 import { ListingsContext } from "../../context/ListingsContext";
 import { colors } from "../../theme";
-import { Listing, Position } from "../../types";
+import { CATEGORIES, Listing, Position } from "../../types";
 import { getDistanceKm, getPosition } from "../../utils/location";
 
 const STORAGE_KEY = "category-filter";
+const VIEWS = ["Alles", "Beschikbaar", "Van mij"];
 
 const Index = () => {
   const { listings, loading, error, reload } = useContext(ListingsContext);
@@ -25,6 +27,8 @@ const Index = () => {
   const [category, setCategory] = useState<string>("Alle");
   const [filterLoaded, setFilterLoaded] = useState<boolean>(false);
   const [position, setPosition] = useState<Position | null>(null);
+  const { session } = useContext(AuthContext);
+  const [view, setView] = useState<string>("Alles");
 
   useEffect(() => {
     const loadFilter = async () => {
@@ -49,6 +53,13 @@ const Index = () => {
       loadPosition();
     }, []),
   );
+
+  const matchesView = (listing: Listing): boolean => {
+    const isMine = listing.user_id === session?.user.id;
+    if (view === "Beschikbaar") return !listing.sold && !isMine;
+    if (view === "Van mij") return isMine;
+    return true;
+  };
 
   const filteredListings = listings.filter(
     (listing) =>
@@ -90,7 +101,12 @@ const Index = () => {
         value={search}
         onChangeText={setSearch}
       />
-      <CategoryFilter selected={category} onSelect={setCategory} />
+      <CategoryFilter options={VIEWS} selected={view} onSelect={setView} />
+      <CategoryFilter
+        options={["Alle", ...CATEGORIES]}
+        selected={category}
+        onSelect={setCategory}
+      />
       {error !== "" && <Text style={styles.error}>{error}</Text>}
       {loading && listings.length === 0 ? (
         <ActivityIndicator style={styles.message} color={colors.primary} />
