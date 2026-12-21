@@ -1,9 +1,19 @@
+import * as Notifications from "expo-notifications";
 import { Stack } from "expo-router";
 import { useContext } from "react";
 import { ActivityIndicator, View } from "react-native";
 import AuthProvider, { AuthContext } from "../context/AuthContext";
 import FavoritesProvider from "../context/FavoritesContext";
 import ListingsProvider from "../context/ListingsContext";
+
+Notifications.setNotificationHandler({
+  handleNotification: async () => ({
+    shouldShowBanner: true,
+    shouldShowList: true,
+    shouldPlaySound: true,
+    shouldSetBadge: false,
+  }),
+});
 
 const RootNavigator = () => {
   const { session, loading } = useContext(AuthContext);

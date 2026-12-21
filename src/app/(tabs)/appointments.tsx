@@ -6,6 +6,7 @@ import ScreenHeader from "../../components/ScreenHeader";
 import { AuthContext } from "../../context/AuthContext";
 import { cancelAppointment, getAppointments } from "../../lib/appointments";
 import { Appointment } from "../../types";
+import { scheduleReminders } from "../../utils/notifications";
 
 const Appointments = () => {
   const { session, signOut } = useContext(AuthContext);
@@ -17,7 +18,9 @@ const Appointments = () => {
     setLoading(true);
     setError("");
     try {
-      setAppointments(await getAppointments());
+      const data = await getAppointments();
+      setAppointments(data);
+      await scheduleReminders(data);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Er ging iets mis.");
     } finally {
