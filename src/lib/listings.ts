@@ -1,4 +1,4 @@
-import { Listing } from "../types";
+import { Listing, NewListing } from "../types";
 import { supabase } from "./supabase";
 
 export const getListings = async (): Promise<Listing[]> => {
@@ -20,5 +20,10 @@ export const markAsSold = async (id: number): Promise<void> => {
 
 export const deleteListing = async (id: number): Promise<void> => {
   const { error } = await supabase.from("listings").delete().eq("id", id);
+  if (error) throw new Error(error.message);
+};
+
+export const createListing = async (listing: NewListing): Promise<void> => {
+  const { error } = await supabase.from("listings").insert(listing);
   if (error) throw new Error(error.message);
 };

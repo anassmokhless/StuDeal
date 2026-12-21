@@ -1,18 +1,193 @@
-import { StyleSheet, Text, View } from "react-native";
+import { router } from "expo-router";
+import { useHeaderHeight } from "expo-router/react-navigation";
+import { useContext, useEffect, useState } from "react";
+import {
+  Button,
+  KeyboardAvoidingView,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from "react-native";
+import { AuthContext } from "../../context/AuthContext";
+import { ListingsContext } from "../../context/ListingsContext";
+import { createListing } from "../../lib/listings";
+import { CATEGORIES } from "../../types";
+import { loadProfile, saveProfile } from "../../utils/profile";
 
-const NewListing = () => {
+const NewListingScreen = () => {
+  const { session } = useContext(AuthContext);
+  const { reload } = useContext(ListingsContext);
+  const [title, setTitle] = useState<string>("");
+  const [description, setDescription] = useState<string>("");
+  const [category, setCategory] = useState<string>(CATEGORIES[0]);
+  const [price, setPrice] = useState<string>("");
+  const [name, setName] = useState<string>("");
+  const [contact, setContact] = useState<string>("");
+  const [error, setError] = useState<string>("");
+  const [busy, setBusy] = useState<boolean>(false);
+
+  const headerHeight = useHeaderHeight();
+  const userId = session?.user.id;
+
+  useEffect(() => {
+    const loadSavedProfile = async () => {
+      if (userId === undefined) return;
+      const profile = await loadProfile(userId);
+      if (profile !== null) {
+        setName(profile.name);
+        setContact(profile.contact);
+      }
+    };
+    loadSavedProfile();
+  }, [userId]);
+
+  const onSave = async () => {
+    if (userId === undefined) return;
+
+    if (title.trim() === "" || name.trim() === "" || contact.trim() === "") {
+      setError("Titel, naam en contact zijn verplicht.");
+      return;
+    }
+
+    const priceNumber = Number(price.replace(",", "."));
+    if (price.trim() !== "" && (isNaN(priceNumber) || priceNumber < 0)) {
+      setError("Geef een geldige prijs in.");
+      return;
+    }
+
+    setError("");
+    setBusy(true);
+    try {
+      await saveProfile(userId, { name: name.trim(), contact: contact.trim() });
+      await createListing({
+        title: title.trim(),
+        description: description.trim(),
+        category: category,
+        price: price.trim() === "" ? null : priceNumber,
+        photo_url: null,
+        seller_name: name.trim(),
+        seller_contact: contact.trim(),
+        latitude: null,
+        longitude: null,
+      });
+      await reload();
+      router.back();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Er ging iets mis.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
   return (
-    <View style={styles.container}>
-      <Text>Hier komt het formulier.</Text>
-    </View>
+    <KeyboardAvoidingView
+      style={styles.flex}
+      behavior="padding"
+      keyboardVerticalOffset={headerHeight}
+    >
+      <ScrollView
+        contentContainerStyle={styles.container}
+        keyboardShouldPersistTaps="handled"
+      >
+        <Text style={styles.label}>Titel</Text>
+        <TextInput style={styles.input} value={title} onChangeText={setTitle} />
+
+        <Text style={styles.label}>Beschrijving</Text>
+        <TextInput
+          style={[styles.input, styles.multiline]}
+          value={description}
+          onChangeText={setDescription}
+          multiline
+        />
+
+        <Text style={styles.label}>Categorie</Text>
+        <View style={styles.row}>
+          {CATEGORIES.map((item) => (
+            <Pressable
+              key={item}
+              style={[styles.chip, item === category && styles.chipSelected]}
+              onPress={() => setCategory(item)}
+            >
+              <Text style={item === category && styles.chipSelectedText}>
+                {item}
+              </Text>
+            </Pressable>
+          ))}
+        </View>
+
+        <Text style={styles.label}>Prijs in euro (leeg = gratis)</Text>
+        <TextInput
+          style={styles.input}
+          value={price}
+          onChangeText={setPrice}
+          keyboardType="numeric"
+        />
+
+        <Text style={styles.label}>Je naam</Text>
+        <TextInput style={styles.input} value={name} onChangeText={setName} />
+
+        <Text style={styles.label}>Contact (gsm of e-mail)</Text>
+        <TextInput
+          style={styles.input}
+          value={contact}
+          onChangeText={setContact}
+        />
+
+        {error !== "" && <Text style={styles.error}>{error}</Text>}
+        <Button
+          title={busy ? "Bezig..." : "Plaatsen"}
+          onPress={onSave}
+          disabled={busy}
+        />
+      </ScrollView>
+    </KeyboardAvoidingView>
   );
 };
 
 const styles = StyleSheet.create({
-  container: {
+  flex: {
     flex: 1,
+  },
+  container: {
     padding: 16,
+    gap: 8,
+  },
+  label: {
+    color: "gray",
+    marginTop: 8,
+  },
+  input: {
+    backgroundColor: "white",
+    padding: 12,
+    borderRadius: 12,
+  },
+  multiline: {
+    minHeight: 80,
+    textAlignVertical: "top",
+  },
+  row: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 8,
+  },
+  chip: {
+    backgroundColor: "white",
+    paddingVertical: 8,
+    paddingHorizontal: 14,
+    borderRadius: 20,
+  },
+  chipSelected: {
+    backgroundColor: "black",
+  },
+  chipSelectedText: {
+    color: "white",
+  },
+  error: {
+    color: "red",
   },
 });
 
-export default NewListing;
+export default NewListingScreen;
