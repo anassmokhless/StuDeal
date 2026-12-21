@@ -1,7 +1,15 @@
 import DateTimePicker from "@react-native-community/datetimepicker";
 import { router, useLocalSearchParams } from "expo-router";
+import { useHeaderHeight } from "expo-router/react-navigation";
 import { useContext, useEffect, useState } from "react";
-import { Button, ScrollView, StyleSheet, Text, TextInput } from "react-native";
+import {
+  Button,
+  KeyboardAvoidingView,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+} from "react-native";
 import { AuthContext } from "../context/AuthContext";
 import { ListingsContext } from "../context/ListingsContext";
 import { createAppointment } from "../lib/appointments";
@@ -19,6 +27,7 @@ const AppointmentScreen = () => {
   const [error, setError] = useState<string>("");
   const [busy, setBusy] = useState<boolean>(false);
 
+  const headerHeight = useHeaderHeight();
   const userId = session?.user.id;
   const listing = listings.find((item) => item.id === Number(listingId));
 
@@ -70,72 +79,81 @@ const AppointmentScreen = () => {
   }
 
   return (
-    <ScrollView
-      contentContainerStyle={styles.container}
-      keyboardShouldPersistTaps="handled"
+    <KeyboardAvoidingView
+      style={styles.flex}
+      behavior="padding"
+      keyboardVerticalOffset={headerHeight}
     >
-      <Text style={styles.title}>{listing.title}</Text>
-      <Text style={styles.seller}>
-        Verkoper: {listing.seller_name} ({listing.seller_contact})
-      </Text>
+      <ScrollView
+        contentContainerStyle={styles.container}
+        keyboardShouldPersistTaps="handled"
+      >
+        <Text style={styles.title}>{listing.title}</Text>
+        <Text style={styles.seller}>
+          Verkoper: {listing.seller_name} ({listing.seller_contact})
+        </Text>
 
-      <Text style={styles.label}>Ophaalmoment</Text>
-      <Text style={styles.moment}>
-        {pickupAt.toLocaleString("nl-BE", {
-          dateStyle: "full",
-          timeStyle: "short",
-        })}
-      </Text>
-      <Button
-        title="Datum kiezen"
-        color={colors.primary}
-        onPress={() => setPickerMode("date")}
-      />
-      <Button
-        title="Uur kiezen"
-        color={colors.primary}
-        onPress={() => setPickerMode("time")}
-      />
-      {pickerMode !== null && (
-        <DateTimePicker
-          value={pickupAt}
-          mode={pickerMode}
-          is24Hour={true}
-          onValueChange={(_event, selectedDate) => {
-            setPickerMode(null);
-            setPickupAt(selectedDate);
-          }}
-          onDismiss={() => setPickerMode(null)}
+        <Text style={styles.label}>Ophaalmoment</Text>
+        <Text style={styles.moment}>
+          {pickupAt.toLocaleString("nl-BE", {
+            dateStyle: "full",
+            timeStyle: "short",
+          })}
+        </Text>
+        <Button
+          title="Datum kiezen"
+          color={colors.primary}
+          onPress={() => setPickerMode("date")}
         />
-      )}
+        <Button
+          title="Uur kiezen"
+          color={colors.primary}
+          onPress={() => setPickerMode("time")}
+        />
+        {pickerMode !== null && (
+          <DateTimePicker
+            value={pickupAt}
+            mode={pickerMode}
+            is24Hour={true}
+            onValueChange={(_event, selectedDate) => {
+              setPickerMode(null);
+              setPickupAt(selectedDate);
+            }}
+            onDismiss={() => setPickerMode(null)}
+          />
+        )}
 
-      <Text style={styles.label}>Je naam</Text>
-      <TextInput style={styles.input} value={name} onChangeText={setName} />
+        <Text style={styles.label}>Je naam</Text>
+        <TextInput style={styles.input} value={name} onChangeText={setName} />
 
-      <Text style={styles.label}>Contact (gsm of e-mail)</Text>
-      <TextInput
-        style={styles.input}
-        value={contact}
-        onChangeText={setContact}
-      />
+        <Text style={styles.label}>Contact (gsm of e-mail)</Text>
+        <TextInput
+          style={styles.input}
+          value={contact}
+          onChangeText={setContact}
+        />
 
-      {error !== "" && <Text style={styles.error}>{error}</Text>}
-      <Button
-        title={busy ? "Bezig..." : "Afspraak bevestigen"}
-        color={colors.primary}
-        onPress={onConfirm}
-        disabled={busy}
-      />
-      <Button
-        title="Sluiten"
-        color={colors.secondaryText}
-        onPress={() => router.back()}
-      />
-    </ScrollView>
+        {error !== "" && <Text style={styles.error}>{error}</Text>}
+        <Button
+          title={busy ? "Bezig..." : "Afspraak bevestigen"}
+          color={colors.primary}
+          onPress={onConfirm}
+          disabled={busy}
+        />
+        <Button
+          title="Sluiten"
+          color={colors.secondaryText}
+          onPress={() => router.back()}
+        />
+      </ScrollView>
+    </KeyboardAvoidingView>
   );
 };
 
 const styles = StyleSheet.create({
+  flex: {
+    flex: 1,
+  },
   container: {
     padding: 20,
     gap: 6,

@@ -71,7 +71,9 @@ const ListingDetail = () => {
       </View>
       <View style={styles.row}>
         <Text style={styles.price}>
-          {listing.price === null ? "Gratis" : `€ ${listing.price}`}
+          {listing.price === null
+            ? "Gratis"
+            : `€ ${listing.price.toFixed(2).replace(".", ",")}`}
         </Text>
         {listing.sold && <Text style={styles.sold}>Verkocht</Text>}
       </View>

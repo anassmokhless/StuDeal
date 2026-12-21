@@ -29,7 +29,9 @@ const ListingCard = ({ listing, onPress, distance }: ListingCardProps) => {
       </View>
       <View style={styles.side}>
         <Text style={styles.price}>
-          {listing.price === null ? "Gratis" : `€ ${listing.price}`}
+          {listing.price === null
+            ? "Gratis"
+            : `€ ${listing.price.toFixed(2).replace(".", ",")}`}
         </Text>
         <FavoriteButton listingId={listing.id} />
       </View>
