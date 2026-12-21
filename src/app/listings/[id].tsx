@@ -84,7 +84,9 @@ const ListingDetail = () => {
       <Text style={styles.body}>{listing.description}</Text>
       <Text style={styles.label}>Verkoper</Text>
       <Text style={styles.body}>{listing.seller_name}</Text>
-      <Text style={styles.contact}>{listing.seller_contact}</Text>
+      <Text style={styles.contact} selectable>
+        {listing.seller_contact}
+      </Text>
 
       <View style={styles.buttons}>
         {!isOwner && !listing.sold && (

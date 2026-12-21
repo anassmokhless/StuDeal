@@ -29,8 +29,13 @@ const AppointmentItem = ({
       </Text>
       <Text style={styles.contact}>
         {isBuyer
-          ? `Verkoper: ${appointment.listing.seller_name} (${appointment.listing.seller_contact})`
-          : `Koper: ${appointment.buyer_name} (${appointment.buyer_contact})`}
+          ? `Verkoper: ${appointment.listing.seller_name}`
+          : `Koper: ${appointment.buyer_name}`}
+      </Text>
+      <Text style={styles.contact} selectable>
+        {isBuyer
+          ? appointment.listing.seller_contact
+          : appointment.buyer_contact}
       </Text>
       <Button
         title={isBuyer ? "Annuleren" : "Weigeren"}
@@ -75,7 +80,6 @@ const styles = StyleSheet.create({
   contact: {
     fontSize: 15,
     color: colors.secondaryText,
-    marginBottom: 8,
   },
 });
 

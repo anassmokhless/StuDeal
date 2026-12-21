@@ -89,8 +89,9 @@ const AppointmentScreen = () => {
         keyboardShouldPersistTaps="handled"
       >
         <Text style={styles.title}>{listing.title}</Text>
-        <Text style={styles.seller}>
-          Verkoper: {listing.seller_name} ({listing.seller_contact})
+        <Text style={styles.seller}>Verkoper: {listing.seller_name}</Text>
+        <Text style={styles.seller} selectable>
+          {listing.seller_contact}
         </Text>
 
         <Text style={styles.label}>Ophaalmoment</Text>
